@@ -5,6 +5,9 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
+# Bypass Xcode version check (we have 15.4, RN 0.84 wants 16.1)
+ENV['SKIP_XCODE_VERSION_CHECK'] = '1'
+
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
