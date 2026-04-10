@@ -12,6 +12,15 @@ router.post('/register', async (req, res) => {
     return res.status(400).json({ error: 'Email, mot de passe et nom sont requis' });
   }
 
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ error: 'Format d\'email invalide' });
+  }
+
+  if (password.length < 6) {
+    return res.status(400).json({ error: 'Le mot de passe doit faire au moins 6 caractères' });
+  }
+
   try {
     const conn = await pool.getConnection();
     const existing = await conn.query('SELECT id FROM users WHERE email = ?', [email]);
@@ -119,6 +128,66 @@ router.put('/avatar', authenticateToken, async (req, res) => {
     );
     conn.release();
     res.json(user);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Forgot password — reset with email + new password
+router.post('/forgot-password', async (req, res) => {
+  const { email, new_password } = req.body;
+  if (!email || !new_password) {
+    return res.status(400).json({ error: 'Email et nouveau mot de passe requis' });
+  }
+  if (new_password.length < 6) {
+    return res.status(400).json({ error: 'Le mot de passe doit faire au moins 6 caractères' });
+  }
+
+  try {
+    const conn = await pool.getConnection();
+    const [user] = await conn.query('SELECT id FROM users WHERE email = ?', [email]);
+    if (!user) {
+      conn.release();
+      return res.status(404).json({ error: 'Aucun compte avec cet email' });
+    }
+
+    const hash = await bcrypt.hash(new_password, 10);
+    await conn.query('UPDATE users SET password = ? WHERE id = ?', [hash, user.id]);
+    conn.release();
+    res.json({ message: 'Mot de passe réinitialisé avec succès' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Change password (authenticated)
+router.put('/change-password', authenticateToken, async (req, res) => {
+  const { current_password, new_password } = req.body;
+  if (!current_password || !new_password) {
+    return res.status(400).json({ error: 'Mot de passe actuel et nouveau requis' });
+  }
+  if (new_password.length < 6) {
+    return res.status(400).json({ error: 'Le mot de passe doit faire au moins 6 caractères' });
+  }
+
+  try {
+    const conn = await pool.getConnection();
+    const [user] = await conn.query('SELECT password FROM users WHERE id = ?', [req.user.id]);
+    if (!user) {
+      conn.release();
+      return res.status(404).json({ error: 'Utilisateur introuvable' });
+    }
+
+    const valid = await bcrypt.compare(current_password, user.password);
+    if (!valid) {
+      conn.release();
+      return res.status(401).json({ error: 'Mot de passe actuel incorrect' });
+    }
+
+    const hash = await bcrypt.hash(new_password, 10);
+    await conn.query('UPDATE users SET password = ? WHERE id = ?', [hash, req.user.id]);
+    conn.release();
+    res.json({ message: 'Mot de passe modifié avec succès' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

@@ -5,6 +5,7 @@ import AdminDashboardScreen from '../screens/admin/AdminDashboardScreen';
 import AdminUsersScreen from '../screens/admin/AdminUsersScreen';
 import AdminTripsScreen from '../screens/admin/AdminTripsScreen';
 import AdminBookingsScreen from '../screens/admin/AdminBookingsScreen';
+import ChangePasswordScreen from '../screens/ChangePasswordScreen';
 import { colors } from '../lib/theme';
 
 const Stack = createNativeStackNavigator();
@@ -34,6 +35,11 @@ export default function ProfileStack() {
         name="AdminBookings"
         component={AdminBookingsScreen}
         options={{ title: 'Réservations' }}
+      />
+      <Stack.Screen
+        name="ChangePassword"
+        component={ChangePasswordScreen}
+        options={{ title: 'Mot de passe' }}
       />
     </Stack.Navigator>
   );

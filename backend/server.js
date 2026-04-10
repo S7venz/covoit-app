@@ -8,6 +8,7 @@ const tripsRoutes = require('./routes/trips');
 const adminRoutes = require('./routes/admin');
 const bookingsRoutes = require('./routes/bookings');
 const ratingsRoutes = require('./routes/ratings');
+const notificationsRoutes = require('./routes/notifications');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -22,6 +23,7 @@ app.use('/api/trips', tripsRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/bookings', bookingsRoutes);
 app.use('/api/ratings', ratingsRoutes);
+app.use('/api/notifications', notificationsRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
@@ -114,7 +116,10 @@ async function hashSeedPasswords() {
   }
 }
 
+const { startReminderCron } = require('./services/reminders');
+
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`CovoitApp API running on port ${PORT}`);
   setTimeout(hashSeedPasswords, 2000);
+  setTimeout(startReminderCron, 5000);
 });

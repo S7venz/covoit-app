@@ -118,6 +118,13 @@ export default function LoginScreen({ navigation }) {
           </TouchableOpacity>
 
           <TouchableOpacity
+            onPress={() => navigation.navigate('ForgotPassword')}
+            style={styles.forgotButton}
+          >
+            <Text style={styles.forgotText}>Mot de passe oublié ?</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
             onPress={() => navigation.navigate('Register')}
             style={styles.linkButton}
           >
@@ -178,6 +185,8 @@ const styles = StyleSheet.create({
   buttonDisabled: { opacity: 0.7 },
   buttonInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   buttonText: { color: colors.textInverse, fontSize: 17, fontWeight: '700' },
+  forgotButton: { alignItems: 'center', marginTop: 16 },
+  forgotText: { fontSize: 14, color: colors.primary, fontWeight: '600' },
   linkButton: { alignItems: 'center', marginTop: 24 },
   linkText: { fontSize: 15, color: colors.textSecondary },
   linkBold: { color: colors.primary, fontWeight: '700' },

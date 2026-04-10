@@ -42,6 +42,18 @@ export const register = (email, password, full_name, phone) =>
 
 export const getMe = () => request('/auth/me');
 
+export const forgotPassword = (email, new_password) =>
+  request('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email, new_password }),
+  });
+
+export const changePassword = (current_password, new_password) =>
+  request('/auth/change-password', {
+    method: 'PUT',
+    body: JSON.stringify({ current_password, new_password }),
+  });
+
 export const updateProfile = (full_name, phone) =>
   request('/auth/profile', { method: 'PUT', body: JSON.stringify({ full_name, phone }) });
 
@@ -86,3 +98,11 @@ export const updateUserRole = (id, role) =>
 export const getAdminTrips = () => request('/admin/trips');
 export const deleteAdminTrip = (id) => request(`/admin/trips/${id}`, { method: 'DELETE' });
 export const getAdminBookings = () => request('/admin/bookings');
+
+// Notifications
+export const saveFcmToken = (fcm_token) =>
+  request('/notifications/token', { method: 'PUT', body: JSON.stringify({ fcm_token }) });
+export const getNotifications = () => request('/notifications');
+export const getUnreadCount = () => request('/notifications/unread-count');
+export const markNotificationRead = (id) => request(`/notifications/${id}/read`, { method: 'PUT' });
+export const markAllNotificationsRead = () => request('/notifications/read-all', { method: 'PUT' });

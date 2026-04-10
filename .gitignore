@@ -83,6 +83,11 @@ Gemfile.lock
 .env
 .env.*
 
+# Firebase
+**/firebase-service-account.json
+**/google-services.json
+**/GoogleService-Info.plist
+
 # Backend
 backend/node_modules/
 backend/uploads/avatars/*

@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
   avatar_url TEXT,
   phone VARCHAR(20),
   role ENUM('user', 'admin') DEFAULT 'user',
+  fcm_token TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS trips (
   price DECIMAL(10,2) NOT NULL CHECK (price >= 0),
   description TEXT,
   status ENUM('active', 'cancelled', 'completed') DEFAULT 'active',
+  reminder_sent BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (driver_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -52,6 +54,18 @@ CREATE TABLE IF NOT EXISTS ratings (
   FOREIGN KEY (rated_user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (rater_id) REFERENCES users(id) ON DELETE CASCADE,
   UNIQUE KEY unique_rating (trip_id, rater_id, rated_user_id)
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+  user_id CHAR(36) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  body TEXT NOT NULL,
+  type ENUM('booking', 'cancellation', 'rating', 'admin') DEFAULT 'booking',
+  is_read BOOLEAN DEFAULT FALSE,
+  data JSON,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- Admin account: admin@covoit.fr / admin123

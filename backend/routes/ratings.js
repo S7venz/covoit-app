@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../config/database');
 const { authenticateToken } = require('../middleware/auth');
+const { sendNotification } = require('../services/notifications');
 
 const router = express.Router();
 
@@ -36,7 +37,20 @@ router.post('/', authenticateToken, async (req, res) => {
       'SELECT * FROM ratings WHERE trip_id = ? AND rater_id = ? AND rated_user_id = ?',
       [trip_id, req.user.id, rated_user_id],
     );
+    // Get rater name
+    const [rater] = await conn.query('SELECT full_name FROM users WHERE id = ?', [req.user.id]);
     conn.release();
+
+    // Notify rated user
+    const stars = '★'.repeat(score) + '☆'.repeat(5 - score);
+    sendNotification({
+      userId: rated_user_id,
+      title: 'Nouvelle note',
+      body: `${rater?.full_name || 'Un utilisateur'} vous a donné ${stars} (${score}/5)`,
+      type: 'rating',
+      data: { trip_id, score: score.toString() },
+    });
+
     res.status(201).json(rating);
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {

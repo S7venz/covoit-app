@@ -1,11 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/Ionicons';
 import TripsStack from './TripsStack';
 import MapScreen from '../screens/MapScreen';
 import MyTripsScreen from '../screens/MyTripsScreen';
+import NotificationsScreen from '../screens/NotificationsScreen';
 import ProfileStack from './ProfileStack';
-import { fetchTrips } from '../lib/api';
+import { fetchTrips, getUnreadCount } from '../lib/api';
+import {
+  requestNotificationPermission,
+  registerFcmToken,
+  onTokenRefresh,
+  onForegroundMessage,
+} from '../services/notifications';
 import { colors } from '../lib/theme';
 
 const Tab = createBottomTabNavigator();
@@ -13,18 +20,45 @@ const Tab = createBottomTabNavigator();
 const TAB_ICONS = {
   Trajets: { active: 'car-sport', inactive: 'car-sport-outline' },
   Map: { active: 'map', inactive: 'map-outline' },
+  Notifications: { active: 'notifications', inactive: 'notifications-outline' },
   MesTrajets: { active: 'list', inactive: 'list-outline' },
   Profil: { active: 'person', inactive: 'person-outline' },
 };
 
 export default function AppTabs() {
   const [tripCount, setTripCount] = useState(0);
+  const [unreadNotifs, setUnreadNotifs] = useState(0);
+
+  const refreshUnread = useCallback(() => {
+    getUnreadCount()
+      .then((data) => setUnreadNotifs(data.count))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetchTrips()
       .then((data) => setTripCount(data.length))
       .catch(() => {});
-  }, []);
+
+    // Setup FCM
+    requestNotificationPermission().then((granted) => {
+      if (granted) registerFcmToken();
+    });
+
+    const unsubTokenRefresh = onTokenRefresh();
+    const unsubForeground = onForegroundMessage(() => {
+      refreshUnread();
+    });
+
+    refreshUnread();
+    const interval = setInterval(refreshUnread, 30000);
+
+    return () => {
+      unsubTokenRefresh();
+      unsubForeground();
+      clearInterval(interval);
+    };
+  }, [refreshUnread]);
 
   return (
     <Tab.Navigator
@@ -63,6 +97,16 @@ export default function AppTabs() {
         name="Map"
         component={MapScreen}
         options={{ title: 'Carte', headerShown: false }}
+      />
+      <Tab.Screen
+        name="Notifications"
+        component={NotificationsScreen}
+        options={{
+          title: 'Notifs',
+          tabBarBadge: unreadNotifs > 0 ? unreadNotifs : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.danger, fontSize: 10 },
+        }}
+        listeners={{ tabPress: () => setTimeout(refreshUnread, 1000) }}
       />
       <Tab.Screen
         name="MesTrajets"

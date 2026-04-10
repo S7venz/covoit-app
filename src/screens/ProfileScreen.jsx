@@ -209,6 +209,18 @@ export default function ProfileScreen({ navigation }) {
         </TouchableOpacity>
       )}
 
+      <TouchableOpacity
+        style={styles.passwordBtn}
+        onPress={() => navigation.navigate('ChangePassword')}
+        activeOpacity={0.8}
+      >
+        <Icon name="key-outline" size={20} color={colors.primary} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.passwordBtnTitle}>Changer le mot de passe</Text>
+        </View>
+        <Icon name="chevron-forward" size={20} color={colors.textMuted} />
+      </TouchableOpacity>
+
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
         <Icon name="log-out-outline" size={20} color={colors.danger} />
         <Text style={styles.logoutText}>Se déconnecter</Text>
@@ -333,6 +345,19 @@ const styles = StyleSheet.create({
   },
   adminBtnTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   adminBtnSub: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  passwordBtn: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    backgroundColor: colors.card,
+    borderRadius: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    ...shadows.card,
+  },
+  passwordBtnTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   logoutBtn: {
     marginHorizontal: 16,
     marginBottom: 40,

@@ -69,6 +69,18 @@ export default function CreateTripScreen({ navigation }) {
     if (!origin || !destination || !seats || !price)
       return Alert.alert('Erreur', 'Remplissez tous les champs obligatoires');
 
+    if (departureDate <= new Date()) {
+      return Alert.alert('Erreur', 'La date de départ doit être dans le futur');
+    }
+
+    if (parseInt(seats, 10) < 1 || parseInt(seats, 10) > 8) {
+      return Alert.alert('Erreur', 'Le nombre de places doit être entre 1 et 8');
+    }
+
+    if (parseFloat(price) < 0) {
+      return Alert.alert('Erreur', 'Le prix ne peut pas être négatif');
+    }
+
     setLoading(true);
     try {
       await createTrip({
